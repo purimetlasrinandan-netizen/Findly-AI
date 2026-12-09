@@ -1,0 +1,38 @@
+# Dependencies & Virtual Environments
+node_modules/
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Build & Cache Outputs
+dist/
+build/
+.vite/
+.cache/
+*.log
+npm-debug.log*
+
+# Environment & Credentials (NEVER commit secrets)
+.env
+.env.local
+.env.*.local
+!.env.example
+*.pem
+*.key
+credentials*.json
+service-account*.json
+
+# Local Runtime Data & Uploaded Images
+backend/data/*.db
+backend/data/*.db-*
+backend/uploads/*
+!backend/uploads/.gitkeep
+!backend/data/.gitkeep
+
+# OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
