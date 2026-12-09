@@ -1,19 +1,37 @@
 import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const dataDir = path.resolve(__dirname, '../data');
-const uploadsDir = path.resolve(__dirname, '../uploads');
+const isVercel = Boolean(process.env.VERCEL);
+const defaultDataDir = isVercel ? path.join(os.tmpdir(), 'findly-data') : path.resolve(__dirname, '../data');
+const defaultUploadsDir = isVercel ? path.join(os.tmpdir(), 'findly-uploads') : path.resolve(__dirname, '../uploads');
 
-if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+const dataDir = process.env.FINDLY_DATA_DIR
+  ? path.resolve(process.env.FINDLY_DATA_DIR)
+  : defaultDataDir;
+const uploadsDir = process.env.FINDLY_UPLOADS_DIR
+  ? path.resolve(process.env.FINDLY_UPLOADS_DIR)
+  : defaultUploadsDir;
+
+try {
+  if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+  if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
+} catch (err) {
+  throw new Error(`Storage initialization failed for dataDir="${dataDir}" or uploadsDir="${uploadsDir}": ${err.message}`);
+}
 
 const dbPath = process.env.FINDLY_DB_PATH || path.join(dataDir, 'findly.db');
-const db = new DatabaseSync(dbPath);
+let db;
+try {
+  db = new DatabaseSync(dbPath);
+} catch (err) {
+  throw new Error(`SQLite database unavailable at "${dbPath}": ${err.message}`);
+}
 
 db.exec('PRAGMA journal_mode = WAL;');
 db.exec('PRAGMA foreign_keys = ON;');

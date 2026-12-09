@@ -158,7 +158,8 @@ Schema:
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
+    const timeoutMs = Number(process.env.GEMINI_TIMEOUT_MS) || 20000;
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
     const response = await fetch(endpoint, {
       method: 'POST',

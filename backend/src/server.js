@@ -41,11 +41,13 @@ export function createApp() {
   return app;
 }
 
+const app = createApp();
+export default app;
+
 const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop());
 if (isMain) {
   const port = Number(process.env.PORT) || 4000;
   const host = process.env.HOST || '0.0.0.0';
-  const app = createApp();
   app.listen(port, host, () => {
     console.log(`Findly AI backend listening on http://${host}:${port}`);
   });
